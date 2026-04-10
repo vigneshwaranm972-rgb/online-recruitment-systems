@@ -1,0 +1,101 @@
+<!-- register.html - Registration Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - RecruitHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+        .register-card { background: white; border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); padding: 40px; max-width: 500px; margin: 60px auto; }
+        .form-control { border-radius: 25px; padding: 12px 20px; }
+        .btn-register { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 25px; padding: 12px; font-weight: bold; color: white; width: 100%; }
+        .role-select { cursor: pointer; transition: all 0.3s; }
+        .role-select.active { background: #667eea; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="register-card">
+            <h2 class="text-center mb-4"><i class="fas fa-user-plus"></i> Create Account</h2>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label">Select Role</label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card role-select text-center p-2" data-role="jobseeker">
+                                <i class="fas fa-user fa-2x"></i>
+                                <small>Job Seeker</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card role-select text-center p-2" data-role="employer">
+                                <i class="fas fa-building fa-2x"></i>
+                                <small>Employer</small>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="role" name="role" value="jobseeker">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <div class="mb-3" id="companyField" style="display:none;">
+                    <label class="form-label">Company Name</label>
+                    <input type="text" class="form-control" id="company">
+                </div>
+                <button type="submit" class="btn-register">Register</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="login.html" class="text-decoration-none">Already have an account? Login</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.role-select').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.role-select').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                const role = this.dataset.role;
+                document.getElementById('role').value = role;
+                document.getElementById('companyField').style.display = role === 'employer' ? 'block' : 'none';
+            });
+        });
+        document.querySelector('.role-select').classList.add('active');
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                role: document.getElementById('role').value,
+                company: document.getElementById('company').value
+            };
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert('Registration successful! Please login.');
+                window.location.href = 'login.html';
+            } else {
+                alert('Registration failed: ' + result.message);
+            }
+        });
+    </script>
+</body>
+</html>
